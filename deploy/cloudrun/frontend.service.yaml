@@ -1,0 +1,47 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: modern-blog-frontend
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "20"
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - image: REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/modern-blog-frontend:latest
+          ports:
+            - name: http1
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "8080"
+            - name: SITE_URL
+              value: https://www.example.com
+            - name: NEXT_PUBLIC_SITE_URL
+              value: https://www.example.com
+            - name: CANONICAL_HOST
+              value: www.example.com
+            - name: FORCE_HTTPS
+              value: "true"
+            - name: NEXT_PUBLIC_API_BASE_URL
+              value: https://api.example.com
+            - name: NEXT_PUBLIC_GA_MEASUREMENT_ID
+              value: G-XXXXXXXXXX
+            - name: GOOGLE_SITE_VERIFICATION
+              valueFrom:
+                secretKeyRef:
+                  name: google-site-verification
+                  key: latest

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /create
+Disallow: /edit
+
+# Dynamic sitemap path (resolved by backend route)
+Sitemap: /sitemap.xml

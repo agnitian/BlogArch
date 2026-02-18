@@ -1,0 +1,5 @@
+{
+  "name": "Modern Blog Architect",
+  "description": "A full-stack inspired RESTful Blog Application featuring a clean React frontend, simulated backend for immediate functionality, and ready-to-use Node.js/MongoDB source code.",
+  "requestFramePermissions": []
+}

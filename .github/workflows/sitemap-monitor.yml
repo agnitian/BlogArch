@@ -1,0 +1,52 @@
+name: Sitemap Monitor
+
+on:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: "Base URL to validate (e.g. https://example.com)"
+        required: false
+        type: string
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Resolve Base URL
+        id: baseurl
+        env:
+          INPUT_SITE_URL: ${{ inputs.site_url }}
+          SECRET_SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
+        run: |
+          URL="${INPUT_SITE_URL:-$SECRET_SITE_URL}"
+          if [ -z "$URL" ]; then
+            echo "No site URL provided. Set workflow input site_url or PRODUCTION_SITE_URL secret."
+            exit 1
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Validate Sitemap
+        run: node scripts/validate-sitemap.mjs "${{ steps.baseurl.outputs.url }}"
+
+      - name: SEO Smoke on Production
+        run: node scripts/seo-smoke.mjs "${{ steps.baseurl.outputs.url }}"
+
+      - name: CrUX Regression Check
+        if: ${{ secrets.CRUX_API_KEY != '' }}
+        env:
+          CRUX_API_KEY: ${{ secrets.CRUX_API_KEY }}
+        run: node scripts/check-crux.mjs "${{ steps.baseurl.outputs.url }}"
